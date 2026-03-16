@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BJJ IBJJF Review Tracker</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --panel-2:#1f2937;
+      --line:#334155;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --green:#22c55e;
+      --blue:#38bdf8;
+      --yellow:#f59e0b;
+      --red:#ef4444;
+      --purple:#c084fc;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    .wrap{
+      max-width:1450px;
+      margin:0 auto;
+      padding:20px;
+    }
+
+    h1{
+      margin:0 0 8px;
+      color:var(--green);
+      font-size:28px;
+    }
+
+    .subtitle{
+      color:var(--muted);
+      margin-bottom:20px;
+      line-height:1.45;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns: 1.3fr 180px 180px 170px 170px;
+      gap:10px;
+      margin-bottom:16px;
+    }
+
+    .toolbar input,
+    .toolbar select,
+    .toolbar button{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--panel);
+      color:var(--text);
+      font-size:14px;
+    }
+
+    .toolbar button{
+      cursor:pointer;
+      background:var(--panel-2);
+      font-weight:bold;
+    }
+
+    .toolbar button:hover{
+      border-color:var(--blue);
+    }
+
+    .stats{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .stat{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 14px;
+      min-width:145px;
+    }
+
+    .stat .label{
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:4px;
+    }
+
+    .stat .value{
+      font-size:22px;
+      font-weight:bold;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--panel);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1280px;
+    }
+
+    thead th{
+      position:sticky;
+      top:0;
+      background:#0b1220;
+      color:var(--blue);
+      text-align:left;
+      padding:12px 10px;
+      border-bottom:1px solid var(--line);
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    tbody td{
+      padding:10px;
+      border-bottom:1px solid #243041;
+      vertical-align:top;
+      font-size:14px;
+    }
+
+    tbody tr:hover{
+      background:#0b1324;
+    }
+
+    .belt{
+      font-weight:bold;
+      white-space:nowrap;
+    }
+
+    .belt.white{ color:#f8fafc; }
+    .belt.blue{ color:#60a5fa; }
+    .belt.purple{ color:var(--purple); }
+
+    .cat{
+      color:var(--yellow);
+      font-weight:bold;
+      white-space:nowrap;
+    }
+
+    .technique{
+      font-weight:600;
+      margin-bottom:6px;
+    }
+
+    .desc{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .video-btn{
+      display:inline-block;
+      padding:7px 10px;
+      border-radius:8px;
+      border:1px solid var(--line);
+      background:#0b1220;
+      color:var(--blue);
+      text-decoration:none;
+      font-weight:bold;
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    .video-btn:hover{
+      border-color:var(--blue);
+      background:#111b31;
+    }
+
+    .check-cell{
+      text-align:center;
+      width:110px;
+    }
+
+    input[type="checkbox"]{
+      transform:scale(1.2);
+      cursor:pointer;
+    }
+
+    textarea{
+      width:100%;
+      min-width:220px;
+      min-height:58px;
+      resize:vertical;
+      padding:8px;
+      border-radius:8px;
+      border:1px solid var(--line);
+      background:#0b1220;
+      color:var(--text);
+      font:inherit;
+    }
+
+    .footer{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid var(--line);
+      background:#0b1220;
+      color:var(--muted);
+      margin-right:6px;
+      margin-bottom:6px;
+    }
+
+    @media (max-width: 980px){
+      .toolbar{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🥋 BJJ IBJJF Review Tracker</h1>
+    <div class="subtitle">
+      База <strong>White + Blue + Purple</strong> для <strong>GI</strong> под соревновательную логику IBJJF.
+      Отмечай, что тренируешь, где уверен, что надо повторить, и открывай видео по каждой технике.
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" type="text" placeholder="Поиск по технике..." />
+      <select id="beltFilter">
+        <option value="all">Все пояса</option>
+        <option value="White">White</option>
+        <option value="Blue">Blue</option>
+        <option value="Purple">Purple</option>
+      </select>
+      <select id="categoryFilter">
+        <option value="all">Все категории</option>
+        <option value="Submission">Submission</option>
+        <option value="Sweep">Sweep</option>
+        <option value="Guard">Guard</option>
+        <option value="Escape">Escape</option>
+        <option value="Pass">Pass</option>
+      </select>
+      <button id="showReviewOnlyBtn">Только Review Needed</button>
+      <button id="resetBtn">Сбросить фильтры</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Всего техник</div>
+        <div class="value" id="totalCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Train</div>
+        <div class="value" id="trainCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Confident</div>
+        <div class="value" id="confidentCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Review Needed</div>
+        <div class="value" id="reviewCount">0</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Belt</th>
+            <th>Category</th>
+            <th>Technique</th>
+            <th>Video</th>
+            <th>Train</th>
+            <th>Confident</th>
+            <th>Review Needed</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      <span class="pill">Сохраняется автоматически</span>
+      <span class="pill">Работает офлайн</span>
+      <span class="pill">Открывается в Safari / Chrome</span>
+      <span class="pill">Видео ведут на YouTube search</span>
+    </div>
+  </div>
+
+  <script>
+    const techniques = [
+      // WHITE - SUBMISSIONS
+      { belt: "White", category: "Submission", technique: "Armbar from guard", desc: "Базовый рычаг локтя из закрытого гарда." },
+      { belt: "White", category: "Submission", technique: "Armbar from mount", desc: "Классический армбар сверху из маунта." },
+      { belt: "White", category: "Submission", technique: "Armbar from back", desc: "Армбар с контроля спины." },
+      { belt: "White", category: "Submission", technique: "Triangle choke", desc: "Удушение ногами через голову и руку." },
+      { belt: "White", category: "Submission", technique: "Triangle from mount", desc: "Треугольник сверху из маунта." },
+      { belt: "White", category: "Submission", technique: "Rear naked choke", desc: "Базовое удушение со спины." },
+      { belt: "White", category: "Submission", technique: "Cross collar choke from guard", desc: "Кросс-коллар из закрытого гарда." },
+      { belt: "White", category: "Submission", technique: "Cross collar choke from mount", desc: "Кросс-коллар сверху из маунта." },
+      { belt: "White", category: "Submission", technique: "Sliding collar choke", desc: "Скользящее удушение воротником." },
+      { belt: "White", category: "Submission", technique: "Guillotine choke", desc: "Фронтальное удушение шеи." },
+      { belt: "White", category: "Submission", technique: "Americana", desc: "Плечевой замок с контролем руки наружу." },
+      { belt: "White", category: "Submission", technique: "Kimura", desc: "Фигура-4 на плечо и локоть." },
+      { belt: "White", category: "Submission", technique: "Ezekiel choke", desc: "Удушение рукавом через шею." },
+      { belt: "White", category: "Submission", technique: "Loop choke", desc: "Быстрое воротниковое удушение на входе." },
+      { belt: "White", category: "Submission", technique: "Paper cutter choke", desc: "Удушение из сайда с воротником и плечом." },
+      { belt: "White", category: "Submission", technique: "Baseball bat choke", desc: "Воротниковое удушение с бейсбольным хватом." },
+      { belt: "White", category: "Submission", technique: "Omoplata", desc: "Плечевой замок ногой через плечо." },
+      { belt: "White", category: "Submission", technique: "Arm triangle choke", desc: "Удушение рукой и плечом." },
+
+      // WHITE - SWEEPS
+      { belt: "White", category: "Sweep", technique: "Scissor sweep", desc: "Базовый свип из закрытого гарда." },
+      { belt: "White", category: "Sweep", technique: "Hip bump sweep", desc: "Свип подъёмом корпуса и таза." },
+      { belt: "White", category: "Sweep", technique: "Flower sweep", desc: "Свип с подхватом ноги и углом." },
+      { belt: "White", category: "Sweep", technique: "Pendulum sweep", desc: "Маятниковый свип из гарда." },
+      { belt: "White", category: "Sweep", technique: "Lumberjack sweep", desc: "Свип со сбивом стоящего соперника назад." },
+      { belt: "White", category: "Sweep", technique: "Tripod sweep", desc: "Свип из открытого гарда с подрубанием." },
+      { belt: "White", category: "Sweep", technique: "Sickle sweep", desc: "Свип с контролем щиколотки и ноги." },
+
+      // WHITE - GUARDS
+      { belt: "White", category: "Guard", technique: "Closed guard", desc: "Главная базовая атакующая позиция снизу." },
+      { belt: "White", category: "Guard", technique: "Open guard", desc: "Контроль дистанции ногами и хватами." },
+      { belt: "White", category: "Guard", technique: "Half guard", desc: "Контроль одной ноги соперника." },
+
+      // WHITE - ESCAPES
+      { belt: "White", category: "Escape", technique: "Bridge and roll escape", desc: "Базовый упа-эскейп из маунта." },
+      { belt: "White", category: "Escape", technique: "Elbow escape", desc: "Шримп-эскейп из маунта." },
+      { belt: "White", category: "Escape", technique: "Side control shrimp escape", desc: "Возврат гарда через шримп из сайда." },
+      { belt: "White", category: "Escape", technique: "Back escape basic", desc: "Базовый выход из контроля спины." },
+
+      // WHITE - PASSES
+      { belt: "White", category: "Pass", technique: "Knee slice pass", desc: "Давящий проход через колено." },
+      { belt: "White", category: "Pass", technique: "Toreando pass", desc: "Скоростной проход вокруг ног." },
+      { belt: "White", category: "Pass", technique: "Double under pass", desc: "Стек-пасс с двумя андерхуками под ноги." },
+
+      // BLUE - SUBMISSIONS
+      { belt: "Blue", category: "Submission", technique: "Omoplata variations", desc: "Вариации омоплаты и переходы с неё." },
+      { belt: "Blue", category: "Submission", technique: "Bow and arrow choke", desc: "Сильное удушение со спины в ги." },
+      { belt: "Blue", category: "Submission", technique: "Clock choke", desc: "Частое удушение против turtle." },
+      { belt: "Blue", category: "Submission", technique: "Brabo choke", desc: "Удушение через руку и воротник." },
+      { belt: "Blue", category: "Submission", technique: "Mounted triangle", desc: "Треугольник сверху из маунта." },
+      { belt: "Blue", category: "Submission", technique: "Armbar from back control", desc: "Рычаг локтя как альтернатива RNC." },
+      { belt: "Blue", category: "Submission", technique: "Wrist lock", desc: "Контроль кисти и сгиб кистевого сустава." },
+      { belt: "Blue", category: "Submission", technique: "Lapel choke variations", desc: "Удушения с использованием пола/воротника." },
+      { belt: "Blue", category: "Submission", technique: "Loop choke advanced", desc: "Продвинутые входы в loop choke." },
+      { belt: "Blue", category: "Submission", technique: "Ezekiel from mount", desc: "Эзекиль сверху как финиш из контроля." },
+      { belt: "Blue", category: "Submission", technique: "Kimura trap finish", desc: "Добивание из системы kimura trap." },
+
+      // BLUE - SWEEPS
+      { belt: "Blue", category: "Sweep", technique: "Butterfly sweep", desc: "Базовый подъёмный свип из butterfly." },
+      { belt: "Blue", category: "Sweep", technique: "Shoulder crunch sweep", desc: "Свип через плечевой крaнч-контроль." },
+      { belt: "Blue", category: "Sweep", technique: "Arm drag back take", desc: "Арм-драг в выход на спину." },
+      { belt: "Blue", category: "Sweep", technique: "De La Riva sweep", desc: "Базовый свип из DLR." },
+      { belt: "Blue", category: "Sweep", technique: "DLR back take", desc: "Выход на спину из De La Riva." },
+      { belt: "Blue", category: "Sweep", technique: "Old school sweep", desc: "Классический свип из half guard." },
+      { belt: "Blue", category: "Sweep", technique: "Knee lever sweep", desc: "Свип рычагом на колене." },
+      { belt: "Blue", category: "Sweep", technique: "Dogfight sweep", desc: "Свип из dogfight-позиции в half guard." },
+
+      // BLUE - GUARDS
+      { belt: "Blue", category: "Guard", technique: "Butterfly guard", desc: "Подъёмная гард-система на хуках." },
+      { belt: "Blue", category: "Guard", technique: "De La Riva guard", desc: "Внешний хук на стоящего соперника." },
+      { belt: "Blue", category: "Guard", technique: "Spider guard", desc: "Контроль рукавов и бицепсов ногами." },
+
+      // BLUE - ESCAPES
+      { belt: "Blue", category: "Escape", technique: "Knee slice defense", desc: "Остановка knee cut через фреймы и колено." },
+      { belt: "Blue", category: "Escape", technique: "Torreando defense", desc: "Возврат ног и угла против toreando." },
+      { belt: "Blue", category: "Escape", technique: "Stack defense", desc: "Защита от стэка и компрессии." },
+      { belt: "Blue", category: "Escape", technique: "Leg drag defense", desc: "Возврат гарда против leg drag." },
+
+      // BLUE - PASSES
+      { belt: "Blue", category: "Pass", technique: "Over under pass", desc: "Плотный проход через over-under контроль." },
+      { belt: "Blue", category: "Pass", technique: "Leg drag pass", desc: "Проход с перетаскиванием ноги в сторону." },
+      { belt: "Blue", category: "Pass", technique: "Smash pass", desc: "Давящий проход с компрессией ног." },
+
+      // PURPLE - SUBMISSIONS
+      { belt: "Purple", category: "Submission", technique: "Straight ankle lock", desc: "Базовый леглок на стопу." },
+      { belt: "Purple", category: "Submission", technique: "Kneebar", desc: "Рычаг колена с контролем линии бедра." },
+      { belt: "Purple", category: "Submission", technique: "Toe hold", desc: "Ротационный замок стопы." },
+      { belt: "Purple", category: "Submission", technique: "Estima lock", desc: "Продвинутая стоповая атака в gi." },
+      { belt: "Purple", category: "Submission", technique: "Tarikoplata", desc: "Плечевой замок через omoplata-механику." },
+      { belt: "Purple", category: "Submission", technique: "Mir lock", desc: "Фигура-4 на руку через компрессию." },
+      { belt: "Purple", category: "Submission", technique: "Back triangle", desc: "Треугольник из контроля спины." },
+      { belt: "Purple", category: "Submission", technique: "Armbar chain attacks", desc: "Цепочки добиваний через армбар." },
+      { belt: "Purple", category: "Submission", technique: "Triangle chain attacks", desc: "Связки triangle → armbar → omoplata." },
+      { belt: "Purple", category: "Submission", technique: "Kimura trap system", desc: "Система контроля, переводов и финишей." },
+
+      // PURPLE - SWEEPS
+      { belt: "Purple", category: "Sweep", technique: "X guard sweep", desc: "Свип из X-guard против стоящего." },
+      { belt: "Purple", category: "Sweep", technique: "Single leg X sweep", desc: "Свип из SLX с подъёмом линии ног." },
+      { belt: "Purple", category: "Sweep", technique: "Deep half sweep", desc: "Глубокий half guard для переворота." },
+      { belt: "Purple", category: "Sweep", technique: "Waiter sweep", desc: "Свип из under-leg позиции." },
+      { belt: "Purple", category: "Sweep", technique: "Homer Simpson sweep", desc: "Вариант свипа из deep half." },
+      { belt: "Purple", category: "Sweep", technique: "Lasso sweep", desc: "Свип из lasso guard на рукаве." },
+      { belt: "Purple", category: "Sweep", technique: "Berimbolo", desc: "Инверсионный выход на спину/свип." },
+
+      // PURPLE - GUARDS
+      { belt: "Purple", category: "Guard", technique: "X guard", desc: "Сильная свиповая гард-система против стоящего." },
+      { belt: "Purple", category: "Guard", technique: "Single leg X guard", desc: "Нога в аси-позиции для свипов и атак." },
+      { belt: "Purple", category: "Guard", technique: "Lasso guard", desc: "Лассо на руке для контроля и свипов." },
+      { belt: "Purple", category: "Guard", technique: "Deep half guard", desc: "Глубокий half с заходом под базу." },
+
+      // PURPLE - ESCAPES
+      { belt: "Purple", category: "Escape", technique: "Inversion guard recovery", desc: "Возврат гарда через инверсию." },
+      { belt: "Purple", category: "Escape", technique: "Granby guard recovery", desc: "Ролл и восстановление позиции." },
+      { belt: "Purple", category: "Escape", technique: "Straight ankle lock defense", desc: "Линия колена, снятие давления, вскрытие ног." },
+      { belt: "Purple", category: "Escape", technique: "Kneebar defense", desc: "Защита линии бедра и колена." },
+      { belt: "Purple", category: "Escape", technique: "Toe hold defense", desc: "Контроль хвата и разворот линии стопы." },
+
+      // PURPLE - PASSES
+      { belt: "Purple", category: "Pass", technique: "Body lock pass", desc: "Проход через body-lock и давление корпусом." },
+      { belt: "Purple", category: "Pass", technique: "Headquarters pass", desc: "Система проходов из headquarters." },
+      { belt: "Purple", category: "Pass", technique: "Float pass", desc: "Динамический проход с флоатингом и сменой угла." }
+    ];
+
+    const tableBody = document.getElementById("tableBody");
+    const searchInput = document.getElementById("searchInput");
+    const beltFilter = document.getElementById("beltFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const showReviewOnlyBtn = document.getElementById("showReviewOnlyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let reviewOnly = false;
+
+    function makeId(item, suffix){
+      return `${item.belt}_${item.category}_${item.technique}_${suffix}`
+        .replace(/\s+/g, "_")
+        .replace(/[^\w\-]/g, "");
+    }
+
+    function getStoredValue(key, type){
+      const value = localStorage.getItem(key);
+      if(type === "checkbox") return value === "true";
+      return value || "";
+    }
+
+    function setStoredValue(key, value){
+      localStorage.setItem(key, value);
+    }
+
+    function beltClass(belt){
+      if(belt === "White") return "white";
+      if(belt === "Blue") return "blue";
+      if(belt === "Purple") return "purple";
+      return "";
+    }
+
+    function getYoutubeSearchUrl(technique){
+      const query = encodeURIComponent(`${technique} gi bjj`);
+      return `https://www.youtube.com/results?search_query=${query}`;
+    }
+
+    function renderTable(){
+      tableBody.innerHTML = "";
+
+      const search = searchInput.value.trim().toLowerCase();
+      const belt = beltFilter.value;
+      const category = categoryFilter.value;
+
+      const filtered = techniques.filter(item => {
+        const matchesSearch =
+          item.technique.toLowerCase().includes(search) ||
+          item.belt.toLowerCase().includes(search) ||
+          item.category.toLowerCase().includes(search) ||
+          (item.desc && item.desc.toLowerCase().includes(search));
+
+        const matchesBelt = belt === "all" || item.belt === belt;
+        const matchesCategory = category === "all" || item.category === category;
+
+        const reviewKey = makeId(item, "review");
+        const matchesReview = !reviewOnly || getStoredValue(reviewKey, "checkbox");
+
+        return matchesSearch && matchesBelt && matchesCategory && matchesReview;
+      });
+
+      filtered.forEach(item => {
+        const trainKey = makeId(item, "train");
+        const confidentKey = makeId(item, "confident");
+        const reviewKey = makeId(item, "review");
+        const notesKey = makeId(item, "notes");
+
+        const trainChecked = getStoredValue(trainKey, "checkbox") ? "checked" : "";
+        const confidentChecked = getStoredValue(confidentKey, "checkbox") ? "checked" : "";
+        const reviewChecked = getStoredValue(reviewKey, "checkbox") ? "checked" : "";
+        const notesValue = getStoredValue(notesKey, "text");
+        const videoUrl = getYoutubeSearchUrl(item.technique);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="belt ${beltClass(item.belt)}">${item.belt}</span></td>
+          <td><span class="cat">${item.category}</span></td>
+          <td>
+            <div class="technique">${item.technique}</div>
+            <div class="desc">${item.desc || ""}</div>
+          </td>
+          <td>
+            <a class="video-btn" href="${videoUrl}" target="_blank" rel="noopener noreferrer">📺 Видео</a>
+          </td>
+          <td class="check-cell">
+            <input type="checkbox" data-key="${trainKey}" ${trainChecked}>
+          </td>
+          <td class="check-cell">
+            <input type="checkbox" data-key="${confidentKey}" ${confidentChecked}>
+          </td>
+          <td class="check-cell">
+            <input type="checkbox" data-key="${reviewKey}" ${reviewChecked}>
+          </td>
+          <td>
+            <textarea data-key="${notesKey}" placeholder="Заметки...">${notesValue}</textarea>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      bindInputs();
+      updateStats();
+    }
+
+    function bindInputs(){
+      document.querySelectorAll('input[type="checkbox"][data-key]').forEach(input => {
+        input.addEventListener("change", e => {
+          setStoredValue(e.target.dataset.key, e.target.checked);
+          updateStats();
+          if(reviewOnly) renderTable();
+        });
+      });
+
+      document.querySelectorAll('textarea[data-key]').forEach(textarea => {
+        textarea.addEventListener("input", e => {
+          setStoredValue(e.target.dataset.key, e.target.value);
+        });
+      });
+    }
+
+    function updateStats(){
+      document.getElementById("totalCount").textContent = techniques.length;
+
+      let train = 0;
+      let confident = 0;
+      let review = 0;
+
+      techniques.forEach(item => {
+        if(getStoredValue(makeId(item, "train"), "checkbox")) train++;
+        if(getStoredValue(makeId(item, "confident"), "checkbox")) confident++;
+        if(getStoredValue(makeId(item, "review"), "checkbox")) review++;
+      });
+
+      document.getElementById("trainCount").textContent = train;
+      document.getElementById("confidentCount").textContent = confident;
+      document.getElementById("reviewCount").textContent = review;
+    }
+
+    searchInput.addEventListener("input", renderTable);
+    beltFilter.addEventListener("change", renderTable);
+    categoryFilter.addEventListener("change", renderTable);
+
+    showReviewOnlyBtn.addEventListener("click", () => {
+      reviewOnly = !reviewOnly;
+      showReviewOnlyBtn.textContent = reviewOnly ? "Показать всё" : "Только Review Needed";
+      renderTable();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      beltFilter.value = "all";
+      categoryFilter.value = "all";
+      reviewOnly = false;
+      showReviewOnlyBtn.textContent = "Только Review Needed";
+      renderTable();
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
