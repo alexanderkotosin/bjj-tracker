@@ -1,589 +1,903 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BJJ IBJJF Review Tracker</title>
+  <meta name="description" content="A single-file Gi and No-Gi Brazilian Jiu-Jitsu curriculum and progress tracker from white to black belt." />
+  <title>BJJ Skill Tracker — Gi & No-Gi</title>
   <style>
-    :root{
-      --bg:#0f172a;
-      --panel:#111827;
-      --panel-2:#1f2937;
-      --line:#334155;
-      --text:#e5e7eb;
-      --muted:#94a3b8;
-      --green:#22c55e;
-      --blue:#38bdf8;
-      --yellow:#f59e0b;
-      --red:#ef4444;
-      --purple:#c084fc;
+    :root {
+      --bg:#0c1118;
+      --panel:#121821;
+      --panel-2:#171f2a;
+      --panel-3:#0f151d;
+      --line:#2a3442;
+      --text:#f2f5f8;
+      --muted:#9aa6b2;
+      --green:#73d49a;
+      --green-dark:#173325;
+      --blue:#7ab8ff;
+      --yellow:#e7c66c;
+      --red:#ef8798;
+      --purple:#c69cff;
+      --brown:#cf9b6d;
+      --black:#d5d9df;
+      --shadow:none;
     }
 
-    *{ box-sizing:border-box; }
-
-    body{
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
       margin:0;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--text);
       background:var(--bg);
+    }
+    button, input, select, textarea { font:inherit; }
+    button, select { cursor:pointer; }
+    a { color:inherit; }
+
+    .wrap {
+      max-width:1480px;
+      margin:0 auto;
+      padding:28px 22px 36px;
+    }
+
+    .hero {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:18px;
+      align-items:start;
+      margin-bottom:18px;
+    }
+
+    .eyebrow {
+      color:var(--muted);
+      font-weight:700;
+      letter-spacing:.11em;
+      text-transform:uppercase;
+      font-size:11px;
+      margin-bottom:10px;
+    }
+
+    h1 {
+      margin:0 0 10px;
+      font-size:clamp(32px,4.5vw,52px);
+      line-height:1.05;
+      letter-spacing:-.035em;
+    }
+
+    .subtitle {
+      max-width:850px;
+      color:var(--muted);
+      line-height:1.6;
+      margin:0;
+    }
+
+    .version {
+      border:1px solid var(--line);
+      background:rgba(16,27,45,.82);
+      border-radius:999px;
+      padding:8px 12px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .notice {
+      border:1px solid var(--line);
+      background:var(--panel);
+      border-radius:12px;
+      padding:15px 16px;
+      color:#c7d0da;
+      font-size:13px;
+      line-height:1.6;
+      margin-bottom:20px;
+    }
+
+    .notice strong {
       color:var(--text);
     }
 
-    .wrap{
-      max-width:1450px;
-      margin:0 auto;
-      padding:20px;
-    }
-
-    h1{
-      margin:0 0 8px;
-      color:var(--green);
-      font-size:28px;
-    }
-
-    .subtitle{
-      color:var(--muted);
-      margin-bottom:20px;
-      line-height:1.45;
-    }
-
-    .toolbar{
+    .usage {
       display:grid;
-      grid-template-columns: 1.3fr 180px 180px 170px 170px;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:1px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:var(--line);
+      margin-bottom:20px;
+    }
+
+    .usage div {
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      padding:14px 15px;
+      background:var(--panel);
+    }
+
+    .usage strong {
+      font-size:12px;
+      color:var(--text);
+    }
+
+    .usage span {
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .mode-tabs {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .mode-tab {
+      border:1px solid var(--line);
+      background:var(--panel);
+      color:var(--muted);
+      padding:9px 16px;
+      border-radius:999px;
+      font-weight:750;
+    }
+
+    .mode-tab.active {
+      color:#07140d;
+      background:var(--green);
+      border-color:var(--green);
+    }
+
+    .toolbar {
+      display:grid;
+      grid-template-columns:minmax(220px,1.6fr) repeat(4,minmax(145px,.7fr));
       gap:10px;
-      margin-bottom:16px;
+      margin-bottom:12px;
     }
 
     .toolbar input,
     .toolbar select,
-    .toolbar button{
+    .action-row button,
+    .toolbar button {
       width:100%;
-      padding:10px 12px;
       border:1px solid var(--line);
-      border-radius:10px;
       background:var(--panel);
       color:var(--text);
-      font-size:14px;
+      border-radius:11px;
+      padding:11px 12px;
+      outline:none;
     }
 
-    .toolbar button{
-      cursor:pointer;
+    .toolbar input:focus,
+    .toolbar select:focus,
+    textarea:focus {
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(96,165,250,.12);
+    }
+
+    .action-row {
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    .action-row button {
+      width:auto;
+      min-width:130px;
       background:var(--panel-2);
-      font-weight:bold;
+      font-weight:750;
     }
 
-    .toolbar button:hover{
+    .action-row button:hover,
+    .toolbar button:hover {
       border-color:var(--blue);
     }
 
-    .stats{
-      display:flex;
+    .action-row .danger:hover {
+      border-color:var(--red);
+      color:#fecdd3;
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
       gap:12px;
-      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .stat {
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      box-shadow:var(--shadow);
+      min-width:0;
+    }
+
+    .stat .label {
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:7px;
+    }
+
+    .stat .value {
+      font-size:26px;
+      font-weight:850;
+      line-height:1;
+    }
+
+    .progress-panel {
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
       margin-bottom:16px;
     }
 
-    .stat{
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:12px;
-      padding:10px 14px;
-      min-width:145px;
-    }
-
-    .stat .label{
+    .progress-head {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
       color:var(--muted);
-      font-size:12px;
-      margin-bottom:4px;
+      font-size:13px;
+      margin-bottom:9px;
     }
 
-    .stat .value{
-      font-size:22px;
-      font-weight:bold;
+    .progress-track {
+      height:10px;
+      background:#07101d;
+      border:1px solid var(--line);
+      border-radius:999px;
+      overflow:hidden;
     }
 
-    .table-wrap{
+    .progress-bar {
+      height:100%;
+      width:0;
+      background:var(--green);
+      transition:width .2s ease;
+    }
+
+    .table-wrap {
       overflow:auto;
       border:1px solid var(--line);
-      border-radius:14px;
+      border-radius:16px;
       background:var(--panel);
+      box-shadow:var(--shadow);
     }
 
-    table{
+    table {
       width:100%;
       border-collapse:collapse;
-      min-width:1280px;
+      min-width:1420px;
     }
 
-    thead th{
+    thead th {
       position:sticky;
       top:0;
-      background:#0b1220;
-      color:var(--blue);
+      z-index:2;
+      background:#091322;
+      color:#b9d7ff;
       text-align:left;
       padding:12px 10px;
       border-bottom:1px solid var(--line);
-      font-size:13px;
-      white-space:nowrap;
-    }
-
-    tbody td{
-      padding:10px;
-      border-bottom:1px solid #243041;
-      vertical-align:top;
-      font-size:14px;
-    }
-
-    tbody tr:hover{
-      background:#0b1324;
-    }
-
-    .belt{
-      font-weight:bold;
-      white-space:nowrap;
-    }
-
-    .belt.white{ color:#f8fafc; }
-    .belt.blue{ color:#60a5fa; }
-    .belt.purple{ color:var(--purple); }
-
-    .cat{
-      color:var(--yellow);
-      font-weight:bold;
-      white-space:nowrap;
-    }
-
-    .technique{
-      font-weight:600;
-      margin-bottom:6px;
-    }
-
-    .desc{
-      color:var(--muted);
       font-size:12px;
-      line-height:1.35;
-    }
-
-    .video-btn{
-      display:inline-block;
-      padding:7px 10px;
-      border-radius:8px;
-      border:1px solid var(--line);
-      background:#0b1220;
-      color:var(--blue);
-      text-decoration:none;
-      font-weight:bold;
-      font-size:13px;
+      letter-spacing:.02em;
       white-space:nowrap;
     }
 
-    .video-btn:hover{
+    tbody td {
+      padding:11px 10px;
+      border-bottom:1px solid #213149;
+      vertical-align:top;
+      font-size:13px;
+    }
+
+    tbody tr:hover { background:#151d27; }
+
+    .belt, .format-badge, .category-badge {
+      display:inline-flex;
+      align-items:center;
+      border-radius:999px;
+      border:1px solid var(--line);
+      padding:4px 8px;
+      font-weight:800;
+      white-space:nowrap;
+      font-size:11px;
+    }
+
+    .belt.white { color:#fff; }
+    .belt.blue { color:var(--blue); }
+    .belt.purple { color:var(--purple); }
+    .belt.brown { color:var(--brown); }
+    .belt.black { color:var(--black); background:#05080d; }
+
+    .format-badge.gi { color:#93c5fd; }
+    .format-badge.no-gi { color:#f0abfc; }
+    .format-badge.both { color:#86efac; }
+
+    .category-badge { color:var(--yellow); }
+
+    .technique {
+      font-weight:800;
+      margin-bottom:5px;
+      color:#f8fbff;
+      line-height:1.25;
+    }
+
+    .desc {
+      color:var(--muted);
+      line-height:1.45;
+      max-width:420px;
+    }
+
+    .video-btn {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      text-decoration:none;
+      border:1px solid var(--line);
+      background:var(--panel-2);
+      color:#dbe7f5;
+      border-radius:9px;
+      padding:8px 10px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .video-btn:hover {
       border-color:var(--blue);
-      background:#111b31;
+      color:#fff;
     }
 
-    .check-cell{
+    .status-select {
+      min-width:128px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:#0a1423;
+      color:var(--text);
+      padding:8px;
+    }
+
+    .review-cell {
       text-align:center;
-      width:110px;
     }
 
-    input[type="checkbox"]{
-      transform:scale(1.2);
+    .review-cell input {
+      width:20px;
+      height:20px;
+      accent-color:var(--red);
       cursor:pointer;
     }
 
-    textarea{
+    textarea {
       width:100%;
-      min-width:220px;
-      min-height:58px;
+      min-width:230px;
+      min-height:62px;
       resize:vertical;
-      padding:8px;
-      border-radius:8px;
+      padding:9px;
+      border-radius:9px;
       border:1px solid var(--line);
-      background:#0b1220;
+      background:#091322;
       color:var(--text);
-      font:inherit;
+      outline:none;
     }
 
-    .footer{
+    .empty {
+      padding:34px;
+      text-align:center;
+      color:var(--muted);
+    }
+
+    .footer {
       margin-top:14px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
       color:var(--muted);
-      font-size:13px;
-    }
-
-    .pill{
-      display:inline-block;
-      padding:4px 8px;
-      border-radius:999px;
       font-size:12px;
-      border:1px solid var(--line);
-      background:#0b1220;
-      color:var(--muted);
-      margin-right:6px;
-      margin-bottom:6px;
     }
 
-    @media (max-width: 980px){
-      .toolbar{
-        grid-template-columns:1fr;
-      }
+    .pill {
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:6px 9px;
+      background:var(--panel-3);
+    }
+
+    .hidden-file { display:none; }
+
+    @media (max-width:1100px) {
+      .toolbar { grid-template-columns:1fr 1fr; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .hero { grid-template-columns:1fr; }
+      .version { width:max-content; }
+      .usage { grid-template-columns:1fr; }
+    }
+
+    @media (max-width:650px) {
+      .wrap { padding:14px; }
+      .toolbar { grid-template-columns:1fr; }
+      .stats { grid-template-columns:1fr 1fr; }
+      .action-row button { width:100%; }
+      .stat .value { font-size:22px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>🥋 BJJ IBJJF Review Tracker</h1>
-    <div class="subtitle">
-      База <strong>White + Blue + Purple</strong> для <strong>GI</strong> под соревновательную логику IBJJF.
-      Отмечай, что тренируешь, где уверен, что надо повторить, и открывай видео по каждой технике.
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">White to Black Belt · Gi & No-Gi</div>
+        <h1>BJJ Skill Tracker</h1>
+        <p class="subtitle">
+          A structured Brazilian Jiu-Jitsu learning map for athletes who want to rebuild fundamentals,
+          prepare for the next belt and turn scattered techniques into a reliable game.
+        </p>
+      </div>
+      <div class="version">Single-file edition · v2.0</div>
+    </section>
+
+    <div class="notice">
+      <strong>Important:</strong> All belt levels, categories and technique placements in this tracker are recommendations only.
+      They may differ from one academy to another and depend on your coach's teaching system, competition focus and individual approach.
+      This tool is designed to help you study, review and sharpen techniques, but it cannot replace qualified instruction.
+      Your coach may disagree with some techniques, priorities or belt classifications shown here, and we recommend following your coach's guidance first.
+      Train with enjoyment, practise responsibly, and may your joints and knees stay healthy.
     </div>
 
-    <div class="toolbar">
-      <input id="searchInput" type="text" placeholder="Поиск по технике..." />
-      <select id="beltFilter">
-        <option value="all">Все пояса</option>
-        <option value="White">White</option>
-        <option value="Blue">Blue</option>
-        <option value="Purple">Purple</option>
-      </select>
-      <select id="categoryFilter">
-        <option value="all">Все категории</option>
-        <option value="Submission">Submission</option>
-        <option value="Sweep">Sweep</option>
-        <option value="Guard">Guard</option>
-        <option value="Escape">Escape</option>
-        <option value="Pass">Pass</option>
-      </select>
-      <button id="showReviewOnlyBtn">Только Review Needed</button>
-      <button id="resetBtn">Сбросить фильтры</button>
+    <section class="usage">
+      <div>
+        <strong>How to use</strong>
+        <span>Choose Gi or No-Gi, filter by belt or category, open a YouTube search, then update the technique status, add notes or mark it for review.</span>
+      </div>
+      <div>
+        <strong>Where progress is saved</strong>
+        <span>Your progress is stored locally in this browser on this device. It does not automatically sync to another phone, computer or browser.</span>
+      </div>
+      <div>
+        <strong>Protect your progress</strong>
+        <span>Use Export progress to create a backup file. On another device, open the tracker and use Import progress to restore it.</span>
+      </div>
+    </section>
+
+    <div class="mode-tabs" aria-label="Training format">
+      <button class="mode-tab active" data-mode="all">All formats</button>
+      <button class="mode-tab" data-mode="Gi">Gi</button>
+      <button class="mode-tab" data-mode="No-Gi">No-Gi</button>
     </div>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="label">Всего техник</div>
-        <div class="value" id="totalCount">0</div>
-      </div>
-      <div class="stat">
-        <div class="label">Train</div>
-        <div class="value" id="trainCount">0</div>
-      </div>
-      <div class="stat">
-        <div class="label">Confident</div>
-        <div class="value" id="confidentCount">0</div>
-      </div>
-      <div class="stat">
-        <div class="label">Review Needed</div>
-        <div class="value" id="reviewCount">0</div>
-      </div>
+    <section class="toolbar">
+      <input id="searchInput" type="search" placeholder="Search techniques, categories or descriptions..." />
+      <select id="beltFilter" aria-label="Belt filter">
+        <option value="all">All belts</option>
+        <option value="White">White belt</option>
+        <option value="Blue">Blue belt</option>
+        <option value="Purple">Purple belt</option>
+        <option value="Brown">Brown belt</option>
+        <option value="Black">Black belt</option>
+      </select>
+      <select id="categoryFilter" aria-label="Category filter"></select>
+      <select id="statusFilter" aria-label="Progress status filter">
+        <option value="all">All progress statuses</option>
+        <option value="not-started">Not started</option>
+        <option value="learning">Learning</option>
+        <option value="drilling">Drilling</option>
+        <option value="sparring">Using in sparring</option>
+        <option value="reliable">Reliable</option>
+      </select>
+      <button id="reviewOnlyBtn" type="button">Review only: Off</button>
+    </section>
+
+    <div class="action-row">
+      <button id="resetFiltersBtn" type="button">Reset filters</button>
+      <button id="exportBtn" type="button">Export progress</button>
+      <button id="importBtn" type="button">Import progress</button>
+      <button id="resetProgressBtn" class="danger" type="button">Reset all progress</button>
+      <input id="importFile" class="hidden-file" type="file" accept=".json,application/json" />
     </div>
+
+    <section class="stats">
+      <div class="stat"><div class="label">Total techniques</div><div class="value" id="totalCount">0</div></div>
+      <div class="stat"><div class="label">Visible now</div><div class="value" id="visibleCount">0</div></div>
+      <div class="stat"><div class="label">Actively learning</div><div class="value" id="learningCount">0</div></div>
+      <div class="stat"><div class="label">Reliable</div><div class="value" id="reliableCount">0</div></div>
+      <div class="stat"><div class="label">Needs review</div><div class="value" id="reviewCount">0</div></div>
+    </section>
+
+    <section class="progress-panel">
+      <div class="progress-head">
+        <span>Reliable-technique progress</span>
+        <strong id="progressText">0%</strong>
+      </div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    </section>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Belt</th>
+            <th>Format</th>
             <th>Category</th>
             <th>Technique</th>
-            <th>Video</th>
-            <th>Train</th>
-            <th>Confident</th>
-            <th>Review Needed</th>
+            <th>YouTube</th>
+            <th>Progress</th>
+            <th>Review</th>
             <th>Notes</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
       </table>
+      <div id="emptyState" class="empty" hidden>No techniques match the selected filters.</div>
     </div>
 
     <div class="footer">
-      <span class="pill">Сохраняется автоматически</span>
-      <span class="pill">Работает офлайн</span>
-      <span class="pill">Открывается в Safari / Chrome</span>
-      <span class="pill">Видео ведут на YouTube search</span>
+      <span class="pill">Progress saves in this browser only</span>
+      <span class="pill">Works as one HTML file</span>
+      <span class="pill">Offline except YouTube search</span>
+      <span class="pill">YouTube buttons open search results, not saved videos</span>
     </div>
-  </div>
+  </main>
 
   <script>
-    const techniques = [
-      // WHITE - SUBMISSIONS
-      { belt: "White", category: "Submission", technique: "Armbar from guard", desc: "Базовый рычаг локтя из закрытого гарда." },
-      { belt: "White", category: "Submission", technique: "Armbar from mount", desc: "Классический армбар сверху из маунта." },
-      { belt: "White", category: "Submission", technique: "Armbar from back", desc: "Армбар с контроля спины." },
-      { belt: "White", category: "Submission", technique: "Triangle choke", desc: "Удушение ногами через голову и руку." },
-      { belt: "White", category: "Submission", technique: "Triangle from mount", desc: "Треугольник сверху из маунта." },
-      { belt: "White", category: "Submission", technique: "Rear naked choke", desc: "Базовое удушение со спины." },
-      { belt: "White", category: "Submission", technique: "Cross collar choke from guard", desc: "Кросс-коллар из закрытого гарда." },
-      { belt: "White", category: "Submission", technique: "Cross collar choke from mount", desc: "Кросс-коллар сверху из маунта." },
-      { belt: "White", category: "Submission", technique: "Sliding collar choke", desc: "Скользящее удушение воротником." },
-      { belt: "White", category: "Submission", technique: "Guillotine choke", desc: "Фронтальное удушение шеи." },
-      { belt: "White", category: "Submission", technique: "Americana", desc: "Плечевой замок с контролем руки наружу." },
-      { belt: "White", category: "Submission", technique: "Kimura", desc: "Фигура-4 на плечо и локоть." },
-      { belt: "White", category: "Submission", technique: "Ezekiel choke", desc: "Удушение рукавом через шею." },
-      { belt: "White", category: "Submission", technique: "Loop choke", desc: "Быстрое воротниковое удушение на входе." },
-      { belt: "White", category: "Submission", technique: "Paper cutter choke", desc: "Удушение из сайда с воротником и плечом." },
-      { belt: "White", category: "Submission", technique: "Baseball bat choke", desc: "Воротниковое удушение с бейсбольным хватом." },
-      { belt: "White", category: "Submission", technique: "Omoplata", desc: "Плечевой замок ногой через плечо." },
-      { belt: "White", category: "Submission", technique: "Arm triangle choke", desc: "Удушение рукой и плечом." },
-
-      // WHITE - SWEEPS
-      { belt: "White", category: "Sweep", technique: "Scissor sweep", desc: "Базовый свип из закрытого гарда." },
-      { belt: "White", category: "Sweep", technique: "Hip bump sweep", desc: "Свип подъёмом корпуса и таза." },
-      { belt: "White", category: "Sweep", technique: "Flower sweep", desc: "Свип с подхватом ноги и углом." },
-      { belt: "White", category: "Sweep", technique: "Pendulum sweep", desc: "Маятниковый свип из гарда." },
-      { belt: "White", category: "Sweep", technique: "Lumberjack sweep", desc: "Свип со сбивом стоящего соперника назад." },
-      { belt: "White", category: "Sweep", technique: "Tripod sweep", desc: "Свип из открытого гарда с подрубанием." },
-      { belt: "White", category: "Sweep", technique: "Sickle sweep", desc: "Свип с контролем щиколотки и ноги." },
-
-      // WHITE - GUARDS
-      { belt: "White", category: "Guard", technique: "Closed guard", desc: "Главная базовая атакующая позиция снизу." },
-      { belt: "White", category: "Guard", technique: "Open guard", desc: "Контроль дистанции ногами и хватами." },
-      { belt: "White", category: "Guard", technique: "Half guard", desc: "Контроль одной ноги соперника." },
-
-      // WHITE - ESCAPES
-      { belt: "White", category: "Escape", technique: "Bridge and roll escape", desc: "Базовый упа-эскейп из маунта." },
-      { belt: "White", category: "Escape", technique: "Elbow escape", desc: "Шримп-эскейп из маунта." },
-      { belt: "White", category: "Escape", technique: "Side control shrimp escape", desc: "Возврат гарда через шримп из сайда." },
-      { belt: "White", category: "Escape", technique: "Back escape basic", desc: "Базовый выход из контроля спины." },
-
-      // WHITE - PASSES
-      { belt: "White", category: "Pass", technique: "Knee slice pass", desc: "Давящий проход через колено." },
-      { belt: "White", category: "Pass", technique: "Toreando pass", desc: "Скоростной проход вокруг ног." },
-      { belt: "White", category: "Pass", technique: "Double under pass", desc: "Стек-пасс с двумя андерхуками под ноги." },
-
-      // BLUE - SUBMISSIONS
-      { belt: "Blue", category: "Submission", technique: "Omoplata variations", desc: "Вариации омоплаты и переходы с неё." },
-      { belt: "Blue", category: "Submission", technique: "Bow and arrow choke", desc: "Сильное удушение со спины в ги." },
-      { belt: "Blue", category: "Submission", technique: "Clock choke", desc: "Частое удушение против turtle." },
-      { belt: "Blue", category: "Submission", technique: "Brabo choke", desc: "Удушение через руку и воротник." },
-      { belt: "Blue", category: "Submission", technique: "Mounted triangle", desc: "Треугольник сверху из маунта." },
-      { belt: "Blue", category: "Submission", technique: "Armbar from back control", desc: "Рычаг локтя как альтернатива RNC." },
-      { belt: "Blue", category: "Submission", technique: "Wrist lock", desc: "Контроль кисти и сгиб кистевого сустава." },
-      { belt: "Blue", category: "Submission", technique: "Lapel choke variations", desc: "Удушения с использованием пола/воротника." },
-      { belt: "Blue", category: "Submission", technique: "Loop choke advanced", desc: "Продвинутые входы в loop choke." },
-      { belt: "Blue", category: "Submission", technique: "Ezekiel from mount", desc: "Эзекиль сверху как финиш из контроля." },
-      { belt: "Blue", category: "Submission", technique: "Kimura trap finish", desc: "Добивание из системы kimura trap." },
-
-      // BLUE - SWEEPS
-      { belt: "Blue", category: "Sweep", technique: "Butterfly sweep", desc: "Базовый подъёмный свип из butterfly." },
-      { belt: "Blue", category: "Sweep", technique: "Shoulder crunch sweep", desc: "Свип через плечевой крaнч-контроль." },
-      { belt: "Blue", category: "Sweep", technique: "Arm drag back take", desc: "Арм-драг в выход на спину." },
-      { belt: "Blue", category: "Sweep", technique: "De La Riva sweep", desc: "Базовый свип из DLR." },
-      { belt: "Blue", category: "Sweep", technique: "DLR back take", desc: "Выход на спину из De La Riva." },
-      { belt: "Blue", category: "Sweep", technique: "Old school sweep", desc: "Классический свип из half guard." },
-      { belt: "Blue", category: "Sweep", technique: "Knee lever sweep", desc: "Свип рычагом на колене." },
-      { belt: "Blue", category: "Sweep", technique: "Dogfight sweep", desc: "Свип из dogfight-позиции в half guard." },
-
-      // BLUE - GUARDS
-      { belt: "Blue", category: "Guard", technique: "Butterfly guard", desc: "Подъёмная гард-система на хуках." },
-      { belt: "Blue", category: "Guard", technique: "De La Riva guard", desc: "Внешний хук на стоящего соперника." },
-      { belt: "Blue", category: "Guard", technique: "Spider guard", desc: "Контроль рукавов и бицепсов ногами." },
-
-      // BLUE - ESCAPES
-      { belt: "Blue", category: "Escape", technique: "Knee slice defense", desc: "Остановка knee cut через фреймы и колено." },
-      { belt: "Blue", category: "Escape", technique: "Torreando defense", desc: "Возврат ног и угла против toreando." },
-      { belt: "Blue", category: "Escape", technique: "Stack defense", desc: "Защита от стэка и компрессии." },
-      { belt: "Blue", category: "Escape", technique: "Leg drag defense", desc: "Возврат гарда против leg drag." },
-
-      // BLUE - PASSES
-      { belt: "Blue", category: "Pass", technique: "Over under pass", desc: "Плотный проход через over-under контроль." },
-      { belt: "Blue", category: "Pass", technique: "Leg drag pass", desc: "Проход с перетаскиванием ноги в сторону." },
-      { belt: "Blue", category: "Pass", technique: "Smash pass", desc: "Давящий проход с компрессией ног." },
-
-      // PURPLE - SUBMISSIONS
-      { belt: "Purple", category: "Submission", technique: "Straight ankle lock", desc: "Базовый леглок на стопу." },
-      { belt: "Purple", category: "Submission", technique: "Kneebar", desc: "Рычаг колена с контролем линии бедра." },
-      { belt: "Purple", category: "Submission", technique: "Toe hold", desc: "Ротационный замок стопы." },
-      { belt: "Purple", category: "Submission", technique: "Estima lock", desc: "Продвинутая стоповая атака в gi." },
-      { belt: "Purple", category: "Submission", technique: "Tarikoplata", desc: "Плечевой замок через omoplata-механику." },
-      { belt: "Purple", category: "Submission", technique: "Mir lock", desc: "Фигура-4 на руку через компрессию." },
-      { belt: "Purple", category: "Submission", technique: "Back triangle", desc: "Треугольник из контроля спины." },
-      { belt: "Purple", category: "Submission", technique: "Armbar chain attacks", desc: "Цепочки добиваний через армбар." },
-      { belt: "Purple", category: "Submission", technique: "Triangle chain attacks", desc: "Связки triangle → armbar → omoplata." },
-      { belt: "Purple", category: "Submission", technique: "Kimura trap system", desc: "Система контроля, переводов и финишей." },
-
-      // PURPLE - SWEEPS
-      { belt: "Purple", category: "Sweep", technique: "X guard sweep", desc: "Свип из X-guard против стоящего." },
-      { belt: "Purple", category: "Sweep", technique: "Single leg X sweep", desc: "Свип из SLX с подъёмом линии ног." },
-      { belt: "Purple", category: "Sweep", technique: "Deep half sweep", desc: "Глубокий half guard для переворота." },
-      { belt: "Purple", category: "Sweep", technique: "Waiter sweep", desc: "Свип из under-leg позиции." },
-      { belt: "Purple", category: "Sweep", technique: "Homer Simpson sweep", desc: "Вариант свипа из deep half." },
-      { belt: "Purple", category: "Sweep", technique: "Lasso sweep", desc: "Свип из lasso guard на рукаве." },
-      { belt: "Purple", category: "Sweep", technique: "Berimbolo", desc: "Инверсионный выход на спину/свип." },
-
-      // PURPLE - GUARDS
-      { belt: "Purple", category: "Guard", technique: "X guard", desc: "Сильная свиповая гард-система против стоящего." },
-      { belt: "Purple", category: "Guard", technique: "Single leg X guard", desc: "Нога в аси-позиции для свипов и атак." },
-      { belt: "Purple", category: "Guard", technique: "Lasso guard", desc: "Лассо на руке для контроля и свипов." },
-      { belt: "Purple", category: "Guard", technique: "Deep half guard", desc: "Глубокий half с заходом под базу." },
-
-      // PURPLE - ESCAPES
-      { belt: "Purple", category: "Escape", technique: "Inversion guard recovery", desc: "Возврат гарда через инверсию." },
-      { belt: "Purple", category: "Escape", technique: "Granby guard recovery", desc: "Ролл и восстановление позиции." },
-      { belt: "Purple", category: "Escape", technique: "Straight ankle lock defense", desc: "Линия колена, снятие давления, вскрытие ног." },
-      { belt: "Purple", category: "Escape", technique: "Kneebar defense", desc: "Защита линии бедра и колена." },
-      { belt: "Purple", category: "Escape", technique: "Toe hold defense", desc: "Контроль хвата и разворот линии стопы." },
-
-      // PURPLE - PASSES
-      { belt: "Purple", category: "Pass", technique: "Body lock pass", desc: "Проход через body-lock и давление корпусом." },
-      { belt: "Purple", category: "Pass", technique: "Headquarters pass", desc: "Система проходов из headquarters." },
-      { belt: "Purple", category: "Pass", technique: "Float pass", desc: "Динамический проход с флоатингом и сменой угла." }
+    const techniques = [{"belt":"White","category":"Submission","format":"Both","technique":"Americana from side control","desc":"Figure-four shoulder lock while keeping the opponent pinned."},{"belt":"White","category":"Submission","format":"Both","technique":"Arm triangle from mount","desc":"Isolate the head and arm, pass to side control and finish."},{"belt":"White","category":"Submission","format":"Both","technique":"Armbar from closed guard","desc":"Control posture, create an angle and finish the elbow line."},{"belt":"White","category":"Submission","format":"Both","technique":"Armbar from mount","desc":"Maintain top control while isolating and extending the arm."},{"belt":"White","category":"Submission","format":"Gi","technique":"Cross-collar choke from closed guard","desc":"Deep collar grips, posture control and correct wrist alignment."},{"belt":"White","category":"Submission","format":"Gi","technique":"Ezekiel choke from mount","desc":"Sleeve-assisted choke from a stable top position."},{"belt":"White","category":"Submission","format":"Both","technique":"Guillotine choke","desc":"Front-headlock finish with safe neck control and correct hip position."},{"belt":"White","category":"Submission","format":"Both","technique":"Kimura from closed guard","desc":"Two-on-one shoulder lock with posture control and hip angle."},{"belt":"White","category":"Submission","format":"Both","technique":"Rear naked choke","desc":"Basic back-control finish using hand fighting and shoulder pressure."},{"belt":"White","category":"Submission","format":"Both","technique":"Straight ankle lock from straight ashi","desc":"Safe straight-foot-lock mechanics and control of the knee line."},{"belt":"White","category":"Submission","format":"Both","technique":"Triangle choke from guard","desc":"Trap one arm and control posture before closing the triangle."},{"belt":"White","category":"Sweep","format":"Both","technique":"Butterfly hook sweep","desc":"Use an underhook, head position and elevation to reverse."},{"belt":"White","category":"Sweep","format":"Both","technique":"Flower sweep","desc":"Create an angle and use the leg pendulum to rotate the opponent."},{"belt":"White","category":"Sweep","format":"Both","technique":"Hip bump sweep","desc":"Sit up, control the posting arm and drive the hips through."},{"belt":"White","category":"Sweep","format":"Both","technique":"Knee-lever half guard sweep","desc":"Use the trapped leg as a lever to tilt and reverse."},{"belt":"White","category":"Sweep","format":"Both","technique":"Lumberjack sweep","desc":"Knock a standing opponent backward from open or closed guard."},{"belt":"White","category":"Sweep","format":"Both","technique":"Old-school half guard sweep","desc":"Control the far foot and come up from the underhook."},{"belt":"White","category":"Sweep","format":"Both","technique":"Pendulum sweep","desc":"Swing the free leg and control the far side for a strong reversal."},{"belt":"White","category":"Sweep","format":"Both","technique":"Scissor sweep","desc":"Off-balance the opponent and combine knee shield with a leg reap."},{"belt":"White","category":"Sweep","format":"Both","technique":"Sickle sweep","desc":"Combine ankle control with a sweeping hook behind the knee."},{"belt":"White","category":"Sweep","format":"Both","technique":"Tripod sweep","desc":"Control the ankle, block the far leg and extend the hips."},{"belt":"White","category":"Guard","format":"Both","technique":"Butterfly guard fundamentals","desc":"Stay connected with hooks, head position and upper-body control."},{"belt":"White","category":"Guard","format":"Both","technique":"Closed guard fundamentals","desc":"Posture control, angle creation, grip fighting and hip movement."},{"belt":"White","category":"Guard","format":"Gi","technique":"Collar-and-sleeve guard fundamentals","desc":"Use collar and sleeve grips to control posture and distance."},{"belt":"White","category":"Guard","format":"Both","technique":"Half guard fundamentals","desc":"Control the knee line and fight for the underhook."},{"belt":"White","category":"Guard","format":"Both","technique":"Knee-shield half guard","desc":"Frame, manage distance and build attacks from the shield."},{"belt":"White","category":"Guard","format":"Both","technique":"Seated open guard fundamentals","desc":"Maintain distance, inside position and safe connection points."},{"belt":"White","category":"Escape","format":"Both","technique":"Basic back-control escape","desc":"Protect the neck, clear hooks and place the shoulders on the mat."},{"belt":"White","category":"Escape","format":"Both","technique":"Bridge-and-roll mount escape","desc":"Trap the arm and foot, bridge diagonally and reverse."},{"belt":"White","category":"Escape","format":"Both","technique":"Elbow-knee mount escape","desc":"Create frames and recover half or full guard with hip movement."},{"belt":"White","category":"Escape","format":"Both","technique":"Side-control hip escape","desc":"Frame, shrimp and recover the knee line."},{"belt":"White","category":"Escape","format":"Both","technique":"Side-control underhook escape","desc":"Build an underhook, turn to the knees and recover position."},{"belt":"White","category":"Escape","format":"Both","technique":"Technical stand-up","desc":"Return safely to standing while protecting distance and balance."},{"belt":"White","category":"Escape","format":"Both","technique":"Turtle sit-out escape","desc":"Use hand control and hip rotation to face the opponent."},{"belt":"White","category":"Pass","format":"No-Gi","technique":"Body-lock pass fundamentals","desc":"Connect around the hips and flatten the knees before advancing."},{"belt":"White","category":"Pass","format":"Both","technique":"Double-under pass","desc":"Stack the hips safely and clear both legs."},{"belt":"White","category":"Pass","format":"Both","technique":"Knee-cut pass","desc":"Win the underhook and head position before clearing the knee."},{"belt":"White","category":"Pass","format":"Both","technique":"Over-under pass fundamentals","desc":"Pin one leg, control the hip and walk around the guard."},{"belt":"White","category":"Pass","format":"Both","technique":"Standing closed-guard break","desc":"Open the guard with posture and transition directly into a pass."},{"belt":"White","category":"Pass","format":"Both","technique":"Toreando pass","desc":"Control the legs and redirect them while circling to the side."},{"belt":"White","category":"Takedown","format":"Both","technique":"Double-leg takedown fundamentals","desc":"Level change, penetration step, posture and safe finish."},{"belt":"White","category":"Takedown","format":"Both","technique":"Osoto gari fundamentals","desc":"Off-balance backward and reap the leg with upper-body control."},{"belt":"White","category":"Takedown","format":"Both","technique":"Single-leg takedown fundamentals","desc":"Control the leg, keep posture and finish without exposing the neck."},{"belt":"White","category":"Takedown","format":"Both","technique":"Snap-down to front headlock","desc":"Break posture and establish safe head-and-arm control."},{"belt":"Blue","category":"Submission","format":"No-Gi","technique":"Anaconda choke","desc":"Roll through the head-and-arm connection and compress safely."},{"belt":"Blue","category":"Submission","format":"Both","technique":"Armbar from back control","desc":"Switch from choke attacks to an armbar without losing control."},{"belt":"Blue","category":"Submission","format":"Gi","technique":"Baseball-bat choke","desc":"Coordinate both grips and body rotation for the finish."},{"belt":"Blue","category":"Submission","format":"Gi","technique":"Bow-and-arrow choke","desc":"Use lapel and leg control to create a powerful finishing angle."},{"belt":"Blue","category":"Submission","format":"Gi","technique":"Clock choke","desc":"Attack a turtled opponent while controlling the near arm and collar."},{"belt":"Blue","category":"Submission","format":"Both","technique":"D'Arce choke","desc":"Trap the head and arm from front-headlock or passing exchanges."},{"belt":"Blue","category":"Submission","format":"Both","technique":"Kimura-trap finish","desc":"Use the kimura grip to finish or transition to back control."},{"belt":"Blue","category":"Submission","format":"Gi","technique":"Loop choke","desc":"Create a collar loop while controlling posture during transitions."},{"belt":"Blue","category":"Submission","format":"Both","technique":"Mounted triangle","desc":"Isolate an arm from mount and transition into a stable triangle."},{"belt":"Blue","category":"Submission","format":"Both","technique":"North-south choke","desc":"Control the head and shoulder while removing space."},{"belt":"Blue","category":"Submission","format":"Both","technique":"Omoplata","desc":"Control posture, rotate the hips and finish or transition."},{"belt":"Blue","category":"Submission","format":"Gi","technique":"Paper-cutter choke","desc":"Use collar and shoulder pressure from side control."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"Arm-drag to back take","desc":"Pull the arm across and connect behind the opponent."},{"belt":"Blue","category":"Sweep","format":"Gi","technique":"Basic De La Riva sweep","desc":"Off-balance a standing opponent using sleeve and ankle control."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"Butterfly elevation sweep","desc":"Lift the hips and redirect the opponent over a shoulder."},{"belt":"Blue","category":"Sweep","format":"Gi","technique":"Collar-and-sleeve tripod sweep","desc":"Use sleeve tension and ankle control to remove the base."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"Coyote half-guard sweep","desc":"Use the underhook and dogfight position to finish on top."},{"belt":"Blue","category":"Sweep","format":"Gi","technique":"De La Riva tripod sweep","desc":"Combine the DLR hook with a tripod-style finish."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"Half-guard roll-under sweep","desc":"Move underneath the base and rotate the opponent."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"Shin-to-shin entry to single-leg X","desc":"Connect under the leg and transition into an inside-position guard."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"Shoulder-crunch butterfly sweep","desc":"Control the shoulder line and elevate from butterfly guard."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"Waiter sweep","desc":"Control the leg from underneath and elevate into top position."},{"belt":"Blue","category":"Sweep","format":"Both","technique":"X-guard technical stand-up sweep","desc":"Extend the base and stand while maintaining leg control."},{"belt":"Blue","category":"Guard","format":"Both","technique":"Butterfly guard","desc":"Develop underhook, overhook and two-on-one variations."},{"belt":"Blue","category":"Guard","format":"Both","technique":"Coyote half guard","desc":"Use the underhook to build a strong wrestle-up position."},{"belt":"Blue","category":"Guard","format":"Gi","technique":"De La Riva guard","desc":"Control a standing opponent with an outside hook and grips."},{"belt":"Blue","category":"Guard","format":"Both","technique":"Shin-to-shin guard","desc":"Connect to the near leg and enter sweeps or leg entanglements."},{"belt":"Blue","category":"Guard","format":"Both","technique":"Single-leg X guard","desc":"Control the hip and knee line to sweep or attack the foot."},{"belt":"Blue","category":"Guard","format":"Gi","technique":"Spider guard","desc":"Use sleeve control and feet on the biceps to manage distance."},{"belt":"Blue","category":"Escape","format":"Both","technique":"Front-headlock escape","desc":"Control the choking arm and recover posture or turn the corner."},{"belt":"Blue","category":"Escape","format":"No-Gi","technique":"Kipping mount escape","desc":"Use frames and hip extension to reinsert the knees."},{"belt":"Blue","category":"Escape","format":"Both","technique":"Knee-cut pass defense","desc":"Frame, recover the knee line and deny the underhook."},{"belt":"Blue","category":"Escape","format":"Both","technique":"Leg-drag defense","desc":"Free the hip line and reinsert frames or hooks."},{"belt":"Blue","category":"Escape","format":"Both","technique":"Stack-pass defense","desc":"Protect the neck, create an angle and recover posture."},{"belt":"Blue","category":"Escape","format":"Both","technique":"Toreando pass defense","desc":"Track the shoulders, recover inside position and square the hips."},{"belt":"Blue","category":"Pass","format":"No-Gi","technique":"Body-lock pass","desc":"Flatten the knees and climb from hip control to chest control."},{"belt":"Blue","category":"Pass","format":"Both","technique":"Folding pass","desc":"Fold the knees toward the chest and circle around the guard."},{"belt":"Blue","category":"Pass","format":"Both","technique":"Half-guard crossface-underhook pass","desc":"Flatten the opponent and free the trapped knee."},{"belt":"Blue","category":"Pass","format":"Both","technique":"Headquarters pass","desc":"Use a stable standing hub to connect multiple passing options."},{"belt":"Blue","category":"Pass","format":"Both","technique":"Leg-drag pass","desc":"Redirect both knees and secure hip control."},{"belt":"Blue","category":"Pass","format":"Both","technique":"Over-under pass","desc":"Apply chest pressure, control the hip and clear the legs."},{"belt":"Blue","category":"Pass","format":"Both","technique":"Smash pass","desc":"Compress the knees and pin the hips before advancing."},{"belt":"Blue","category":"Takedown","format":"Both","technique":"Ankle pick","desc":"Control posture and remove the near ankle."},{"belt":"Blue","category":"Takedown","format":"Both","technique":"Arm drag to single leg","desc":"Redirect the arm and attack the leg from a favorable angle."},{"belt":"Blue","category":"Takedown","format":"Gi","technique":"Collar drag","desc":"Use lapel tension to pull the opponent into a takedown or back take."},{"belt":"Blue","category":"Takedown","format":"Both","technique":"Duck-under to back control","desc":"Clear the arm and connect behind the opponent."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Advanced straight-ankle-lock finishing","desc":"Improve breaking mechanics, secondary leg control and finishing angle."},{"belt":"Purple","category":"Submission","format":"No-Gi","technique":"Arm-in guillotine","desc":"Control the head and trapped arm while managing the opponent's hips."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Back triangle","desc":"Use back control to isolate an arm and close the triangle."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Baratoplata","desc":"Use rotational shoulder pressure from a figure-four leg configuration."},{"belt":"Purple","category":"Submission","format":"Gi","technique":"Brabo choke","desc":"Use lapel control through the arm to finish from top positions."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Crucifix choke","desc":"Control both arms and finish from the crucifix."},{"belt":"Purple","category":"Submission","format":"No-Gi","technique":"High-elbow guillotine","desc":"Use high wrist position and elbow elevation for a tight finish."},{"belt":"Purple","category":"Submission","format":"Gi","technique":"Lapel choke from turtle","desc":"Create a lapel-based finish while controlling the near hip."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Mir lock","desc":"Attack the shoulder and elbow from open guard or passing exchanges."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Monoplata","desc":"Isolate the shoulder from mount using the leg as a controlling wedge."},{"belt":"Purple","category":"Submission","format":"Both","technique":"One-arm rear naked choke","desc":"Finish with one choking arm while controlling defensive hands."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Reverse triangle","desc":"Trap the head and arm from side-control or scramble positions."},{"belt":"Purple","category":"Submission","format":"Both","technique":"Tarikoplata","desc":"Convert a kimura-style grip into a shoulder lock with leg control."},{"belt":"Purple","category":"Sweep","format":"Gi","technique":"Berimbolo back take","desc":"Invert under the hips and connect to the back."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"Deep-half Homer Simpson sweep","desc":"Travel underneath the base and rotate to the top."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"Deep-half waiter sweep","desc":"Elevate the trapped leg and move under the center of gravity."},{"belt":"Purple","category":"Sweep","format":"Gi","technique":"Lasso-guard sweep","desc":"Use sleeve tension and the lasso hook to tilt the opponent."},{"belt":"Purple","category":"Sweep","format":"Gi","technique":"Matrix back take","desc":"Use outside leg positioning to expose the back."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"Reverse De La Riva kiss-of-the-dragon","desc":"Invert underneath a standing opponent and attack the back."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"Seated-guard wrestle-up","desc":"Convert seated guard into a single-leg or body-lock finish."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"Single-leg X inside sweep","desc":"Rotate inward and come up into a passing position."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"Single-leg X outside sweep","desc":"Off-balance to the outside while maintaining the knee line."},{"belt":"Purple","category":"Sweep","format":"Gi","technique":"Spider-guard tripod sweep","desc":"Break posture and remove the standing base with sleeve control."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"X-guard back sweep","desc":"Redirect the knees and rotate the opponent backward."},{"belt":"Purple","category":"Sweep","format":"Both","technique":"X-guard technical stand-up","desc":"Extend the opponent and stand while controlling the leg."},{"belt":"Purple","category":"Guard","format":"Both","technique":"50/50 guard fundamentals","desc":"Control the shared leg position and win the upper-body battle."},{"belt":"Purple","category":"Guard","format":"Both","technique":"Deep half guard","desc":"Move under the hips and control the opponent's base."},{"belt":"Purple","category":"Guard","format":"Both","technique":"K guard fundamentals","desc":"Control the hip and leg from an angled supine position."},{"belt":"Purple","category":"Guard","format":"Gi","technique":"Lasso guard","desc":"Use a deep sleeve lasso to slow passing and create attacks."},{"belt":"Purple","category":"Guard","format":"Both","technique":"Reverse De La Riva guard","desc":"Control the near leg and manage knee-cut pressure."},{"belt":"Purple","category":"Guard","format":"Both","technique":"Single-leg X advanced control","desc":"Use multiple grips and off-balances while protecting the knee line."},{"belt":"Purple","category":"Guard","format":"Both","technique":"X guard","desc":"Control both legs and manage the opponent's balance."},{"belt":"Purple","category":"Escape","format":"Both","technique":"Granby guard recovery","desc":"Roll through the shoulders to prevent back exposure."},{"belt":"Purple","category":"Escape","format":"Both","technique":"Inversion guard recovery","desc":"Use shoulder positioning and hip rotation to recover the legs."},{"belt":"Purple","category":"Escape","format":"Both","technique":"Late mount escape","desc":"Recover a knee line after the opponent has stabilized mount."},{"belt":"Purple","category":"Escape","format":"Both","technique":"North-south escape","desc":"Create frames, rotate the hips and recover guard or turtle."},{"belt":"Purple","category":"Escape","format":"Both","technique":"Straight-ankle-lock defense","desc":"Clear the foot line, control the secondary leg and remove pressure."},{"belt":"Purple","category":"Escape","format":"Both","technique":"Turtle roll-through escape","desc":"Use momentum and arm control to reverse or re-guard."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Body-lock passing chain","desc":"Connect flattening, knee clearing and side-switch options."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Float pass","desc":"Balance over the guard and switch directions as the legs move."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Half-guard tripod pass","desc":"Raise the hips, free the knee and maintain upper-body control."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Headquarters passing chain","desc":"Link knee cut, smash, leg drag and back-step reactions."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Leg-weave pass","desc":"Bundle the legs and control the hips before circling."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Long-step pass","desc":"Change direction sharply while controlling the far hip."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Outside-passing chain","desc":"Link toreando, leg drag, high step and long step."},{"belt":"Purple","category":"Pass","format":"Both","technique":"Side-smash pass","desc":"Collapse both knees to one side and secure chest pressure."},{"belt":"Purple","category":"Takedown","format":"Both","technique":"Sasae tsurikomi ashi","desc":"Block the foot while rotating the upper body."},{"belt":"Purple","category":"Takedown","format":"Both","technique":"Single-leg finish chain","desc":"Connect run-the-pipe, outside trip, shelf and mat-return finishes."},{"belt":"Purple","category":"Takedown","format":"Both","technique":"Snap-down to go-behind","desc":"Use front-headlock pressure to expose the back."},{"belt":"Purple","category":"Takedown","format":"Both","technique":"Uchi mata","desc":"Use hip position and an inner-thigh lift to throw."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Aoki lock","desc":"Apply rotational ankle-lock mechanics with strict control."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Calf slicer","desc":"Compress the calf over the shin while controlling the knee."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Crucifix armbar","desc":"Control both shoulders and extend the trapped arm."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Estima lock","desc":"Trap the foot against the torso and finish with controlled hip pressure."},{"belt":"Brown","category":"Submission","format":"No-Gi","technique":"Inside heel hook","desc":"Use inside position and precise rotational control; verify current rules."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Kneebar","desc":"Control the hip and knee line before extending the leg."},{"belt":"Brown","category":"Submission","format":"Both","technique":"One-handed arm triangle","desc":"Maintain shoulder pressure while reducing reliance on hand connection."},{"belt":"Brown","category":"Submission","format":"No-Gi","technique":"Outside heel hook","desc":"Control the knee line and apply safe rotational finishing mechanics."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Rear-triangle armbar","desc":"Use the rear triangle to isolate and extend the arm."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Reverse armbar","desc":"Attack the elbow using a reversed hip and leg configuration."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Rolling kneebar entry","desc":"Use a controlled roll to enter the leg line without losing position."},{"belt":"Brown","category":"Submission","format":"No-Gi","technique":"Saddle kneebar","desc":"Transition from inside sankaku to a controlled kneebar."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Short choke","desc":"Finish from the back with compact forearm pressure."},{"belt":"Brown","category":"Submission","format":"Both","technique":"Toe hold","desc":"Use figure-four control and rotational pressure on the foot."},{"belt":"Brown","category":"Sweep","format":"Both","technique":"50/50 wrestle-up","desc":"Win head position and come up on the trapped leg."},{"belt":"Brown","category":"Sweep","format":"Both","technique":"70/30 sweep","desc":"Use asymmetrical leg control to tilt the opponent."},{"belt":"Brown","category":"Sweep","format":"Gi","technique":"Berimbolo to mount","desc":"Use the inversion to climb past the hips into mount."},{"belt":"Brown","category":"Sweep","format":"Both","technique":"Crab-ride elevation","desc":"Lift the hips and redirect the opponent from behind the legs."},{"belt":"Brown","category":"Sweep","format":"No-Gi","technique":"False-reap sweep","desc":"Control the far hip and use the entanglement to reverse."},{"belt":"Brown","category":"Sweep","format":"No-Gi","technique":"K-guard backside 50/50 entry","desc":"Expose the far hip and enter backside leg position."},{"belt":"Brown","category":"Sweep","format":"Both","technique":"K-guard matrix back take","desc":"Use the K-guard angle to enter behind the hips."},{"belt":"Brown","category":"Sweep","format":"Gi","technique":"Lapel single-leg sweep","desc":"Use lapel control to immobilize the leg and come up."},{"belt":"Brown","category":"Sweep","format":"Both","technique":"Octopus-guard sweep","desc":"Wrap the torso and use hip connection to reverse or take the back."},{"belt":"Brown","category":"Sweep","format":"Both","technique":"Turtle roll reversal","desc":"Use a tight connection and rolling mechanics to reverse."},{"belt":"Brown","category":"Sweep","format":"Gi","technique":"Underhook De La Riva sweep","desc":"Use the deep underhook to control the far leg and rotate."},{"belt":"Brown","category":"Guard","format":"Both","technique":"Advanced 50/50 guard","desc":"Manage upper-body battles, heel exposure and wrestle-ups."},{"belt":"Brown","category":"Guard","format":"Both","technique":"Crab-ride control","desc":"Stay behind the knees and follow hip movement."},{"belt":"Brown","category":"Guard","format":"No-Gi","technique":"False-reap position","desc":"Use outside hip control to enter backside attacks or sweeps."},{"belt":"Brown","category":"Guard","format":"Both","technique":"K guard","desc":"Build a complete entry system to sweeps, back takes and leg attacks."},{"belt":"Brown","category":"Guard","format":"Gi","technique":"Lapel guard system","desc":"Use lapel wraps to control distance, posture and leg movement."},{"belt":"Brown","category":"Guard","format":"Both","technique":"Octopus guard","desc":"Connect around the torso from half guard or seated exchanges."},{"belt":"Brown","category":"Guard","format":"Both","technique":"Seated-guard wrestle-up system","desc":"Build reliable entries from hand fighting to takedowns."},{"belt":"Brown","category":"Escape","format":"No-Gi","technique":"50/50 heel-hook escape","desc":"Hide the heel, control the hands and clear the knee line."},{"belt":"Brown","category":"Escape","format":"Both","technique":"Body-triangle escape","desc":"Move to the safe side and separate the locking configuration."},{"belt":"Brown","category":"Escape","format":"Both","technique":"Crucifix escape","desc":"Free the trapped arm while protecting the neck."},{"belt":"Brown","category":"Escape","format":"Both","technique":"Kneebar escape","desc":"Rotate the knee safely, control the legs and remove the hip line."},{"belt":"Brown","category":"Escape","format":"No-Gi","technique":"Saddle escape","desc":"Recover the knee line and separate the opponent's leg configuration."},{"belt":"Brown","category":"Escape","format":"Both","technique":"Toe-hold defense","desc":"Control the grip and align the foot before escaping."},{"belt":"Brown","category":"Pass","format":"Both","technique":"Advanced body-lock passing chain","desc":"Link knee pinning, hip switches and back exposure."},{"belt":"Brown","category":"Pass","format":"Both","technique":"Advanced headquarters chain","desc":"Force predictable guard reactions and choose the next pass."},{"belt":"Brown","category":"Pass","format":"Both","technique":"Float pass to leg drag","desc":"Use balance and reactive leg control to create a drag."},{"belt":"Brown","category":"Pass","format":"Both","technique":"High-step pass","desc":"Clear hooks by lifting the knee and changing the hip angle."},{"belt":"Brown","category":"Pass","format":"Both","technique":"Knee-cut to back-step chain","desc":"Switch directions when the knee-cut line is blocked."},{"belt":"Brown","category":"Pass","format":"Both","technique":"Leg-pin passing","desc":"Pin one or both legs to the mat and advance around the hips."},{"belt":"Brown","category":"Pass","format":"Both","technique":"North-south mobility pass","desc":"Circle around frames while maintaining chest connection."},{"belt":"Brown","category":"Pass","format":"Both","technique":"Over-under to stack chain","desc":"Move between pressure passes as the opponent frames."},{"belt":"Brown","category":"Takedown","format":"Both","technique":"Body-lock outside trip","desc":"Control the hips and remove the outside leg."},{"belt":"Brown","category":"Takedown","format":"Both","technique":"Russian tie attacks","desc":"Use two-on-one control to enter legs, trips and back takes."},{"belt":"Brown","category":"Takedown","format":"Both","technique":"Single-to-double chain wrestling","desc":"Switch attacks when the opponent defends the first leg."},{"belt":"Brown","category":"Takedown","format":"Both","technique":"Sumi gaeshi counter","desc":"Use sacrifice mechanics to counter forward wrestling pressure."},{"belt":"Black","category":"Submission","format":"No-Gi","technique":"50/50 leg-lock dilemma","desc":"Use heel exposure, back-side entries and wrestle-ups."},{"belt":"Black","category":"Submission","format":"Both","technique":"Arm-triangle to back-take chain","desc":"Follow defensive turns from the arm triangle into back control."},{"belt":"Black","category":"Submission","format":"Both","technique":"Back-attack submission chain","desc":"Link rear naked choke, short choke, armbar and rear triangle."},{"belt":"Black","category":"Submission","format":"Both","technique":"Crucifix finishing system","desc":"Control both arms and cycle between chokes and armbars."},{"belt":"Black","category":"Submission","format":"Both","technique":"Front-headlock submission dilemma","desc":"Connect guillotine, D'Arce, anaconda and back-take reactions."},{"belt":"Black","category":"Submission","format":"Both","technique":"Kimura-trap submission system","desc":"Use the kimura grip to move between finishes and positional control."},{"belt":"Black","category":"Submission","format":"Gi","technique":"Lapel-choke chain","desc":"Connect collar attacks across mount, back and turtle."},{"belt":"Black","category":"Submission","format":"Both","technique":"Mounted armbar dilemma","desc":"Force the opponent to choose between arm exposure and back exposure."},{"belt":"Black","category":"Submission","format":"Both","technique":"Rolling leg-attack chain","desc":"Connect rolling entries to controlled kneebar and ankle-lock finishes."},{"belt":"Black","category":"Submission","format":"No-Gi","technique":"Saddle finishing system","desc":"Connect inside heel hook, kneebar, back exposure and safe transitions."},{"belt":"Black","category":"Submission","format":"Both","technique":"Straight-ashi finishing system","desc":"Link ankle lock, sweep and positional transitions."},{"belt":"Black","category":"Submission","format":"Both","technique":"Submission-to-position decision system","desc":"Choose when to finish, transition or protect positional advantage."},{"belt":"Black","category":"Submission","format":"Both","technique":"Triangle-armbar-omoplata chain","desc":"Move between three attacks as posture and arm position change."},{"belt":"Black","category":"Submission","format":"Both","technique":"Wrist-lock chains","desc":"Add wrist attacks to armbar, kimura and top-control reactions."},{"belt":"Black","category":"Sweep","format":"Both","technique":"50/50 sweep chain","desc":"Use upper-body control, technical stand-ups and directional switches."},{"belt":"Black","category":"Sweep","format":"Both","technique":"Butterfly dilemma system","desc":"Force reactions between elevation, arm drag and front headlock."},{"belt":"Black","category":"Sweep","format":"Gi","technique":"De La Riva bolo-or-wrestle-up system","desc":"Choose inversion, matrix entry or takedown based on posture."},{"belt":"Black","category":"Sweep","format":"Both","technique":"Deep-half sweep chain","desc":"Cycle waiter, Homer Simpson and back-door options."},{"belt":"Black","category":"Sweep","format":"No-Gi","technique":"K-guard sweep and leg-entry chain","desc":"Connect off-balancing, backside control and top-position recovery."},{"belt":"Black","category":"Sweep","format":"Both","technique":"Octopus-guard chain","desc":"Connect torso control, hip heists, back takes and sweeps."},{"belt":"Black","category":"Sweep","format":"Both","technique":"Seated-guard wrestle-up chain","desc":"Connect arm drags, single legs, body locks and back takes."},{"belt":"Black","category":"Sweep","format":"Both","technique":"Single-leg X sweep chain","desc":"Link inside, outside, backward and technical-stand-up finishes."},{"belt":"Black","category":"Sweep","format":"Both","technique":"Turtle-reversal chain","desc":"Use sit-outs, rolls and leg captures to reverse."},{"belt":"Black","category":"Sweep","format":"Both","technique":"X-guard sweep chain","desc":"Move between back sweep, side sweep and wrestle-up."},{"belt":"Black","category":"Escape","format":"Both","technique":"Back-escape chain","desc":"Connect hand fighting, hook clearing, shoulder placement and reversal."},{"belt":"Black","category":"Escape","format":"No-Gi","technique":"Leg-lock defense system","desc":"Recognize entanglements, protect the heel and recover the knee line."},{"belt":"Black","category":"Escape","format":"Both","technique":"Mount-escape chain","desc":"Combine bridge, elbow-knee, kipping and underhook reactions."},{"belt":"Black","category":"Escape","format":"Both","technique":"Side-control escape chain","desc":"Move between frames, underhook, turtle and guard recovery."},{"belt":"Black","category":"Escape","format":"Both","technique":"Submission-escape decision tree","desc":"Prioritize prevention, alignment, grip control and positional recovery."},{"belt":"Black","category":"Escape","format":"Both","technique":"Turtle-defense system","desc":"Protect the neck, deny hooks and create controlled exits."},{"belt":"Black","category":"Pass","format":"No-Gi","technique":"Body-lock passing system","desc":"Create a complete decision tree from hip connection to control."},{"belt":"Black","category":"Pass","format":"No-Gi","technique":"Float-passing system","desc":"Use balance, hip switching and leg pummeling against dynamic guards."},{"belt":"Black","category":"Pass","format":"Both","technique":"Half-guard passing system","desc":"Choose crossface, tripod, back step or submission based on frames."},{"belt":"Black","category":"Pass","format":"Both","technique":"Headquarters passing system","desc":"Force predictable reactions from a stable standing hub."},{"belt":"Black","category":"Pass","format":"Both","technique":"Leg-drag control chain","desc":"Move from drag to mount, back exposure or submission."},{"belt":"Black","category":"Pass","format":"Both","technique":"Outside-passing system","desc":"Connect toreando, leg drag, high step and long step."},{"belt":"Black","category":"Pass","format":"Both","technique":"Passing-to-back-exposure system","desc":"Use opponent's turning reactions to secure the back."},{"belt":"Black","category":"Pass","format":"Both","technique":"Pressure-passing system","desc":"Link half-guard flattening, over-under, stack and smash passes."},{"belt":"Black","category":"Takedown","format":"Both","technique":"Chain-wrestling system","desc":"Link primary attacks, secondary attacks and mat returns."},{"belt":"Black","category":"Takedown","format":"Both","technique":"Counter-wrestling system","desc":"Use sprawls, front headlocks, re-shots and positional counters."},{"belt":"Black","category":"Takedown","format":"Both","technique":"Front-headlock control system","desc":"Use snap-downs, go-behinds, chokes and re-attacks."},{"belt":"Black","category":"Takedown","format":"Gi","technique":"Judo grip-fighting system","desc":"Win dominant grips and connect throws, trips and guard pulls."},{"belt":"Black","category":"Takedown","format":"Both","technique":"Wrestle-up system","desc":"Connect guard attacks to reliable singles, doubles and body locks."},{"belt":"Black","category":"System","format":"Both","technique":"Build a personal A-game","desc":"Define preferred entries, positions, reactions and reliable finishes."},{"belt":"Black","category":"System","format":"Both","technique":"Competition grip-fighting system","desc":"Create a repeatable opening strategy for Gi and No-Gi."},{"belt":"Black","category":"System","format":"Both","technique":"Layered guard-retention system","desc":"Use distance, frames, hooks, inversion and emergency recovery layers."},{"belt":"Black","category":"System","format":"Both","technique":"Leg-entanglement transition map","desc":"Move safely between straight ashi, outside ashi, 50/50 and saddle."},{"belt":"Black","category":"System","format":"Both","technique":"Seated-guard system","desc":"Connect hand fighting, inside position, wrestle-ups and leg entries."},{"belt":"Black","category":"System","format":"Both","technique":"Standing-guard system","desc":"Organize grip fighting, guard pulls, takedowns and first attacks."},{"belt":"Black","category":"System","format":"Both","technique":"Supine-guard system","desc":"Build reactions around distance guards, leg entanglements and retention."}];
+    const STORAGE_KEY = "bjjSkillTrackerV2";
+    const STATUS_OPTIONS = [
+      ["not-started", "Not started"],
+      ["learning", "Learning"],
+      ["drilling", "Drilling"],
+      ["sparring", "Using in sparring"],
+      ["reliable", "Reliable"]
     ];
 
-    const tableBody = document.getElementById("tableBody");
-    const searchInput = document.getElementById("searchInput");
-    const beltFilter = document.getElementById("beltFilter");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const showReviewOnlyBtn = document.getElementById("showReviewOnlyBtn");
-    const resetBtn = document.getElementById("resetBtn");
+    const els = {
+      tableBody: document.getElementById("tableBody"),
+      emptyState: document.getElementById("emptyState"),
+      searchInput: document.getElementById("searchInput"),
+      beltFilter: document.getElementById("beltFilter"),
+      categoryFilter: document.getElementById("categoryFilter"),
+      statusFilter: document.getElementById("statusFilter"),
+      reviewOnlyBtn: document.getElementById("reviewOnlyBtn"),
+      resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      importBtn: document.getElementById("importBtn"),
+      importFile: document.getElementById("importFile"),
+      resetProgressBtn: document.getElementById("resetProgressBtn"),
+      totalCount: document.getElementById("totalCount"),
+      visibleCount: document.getElementById("visibleCount"),
+      learningCount: document.getElementById("learningCount"),
+      reliableCount: document.getElementById("reliableCount"),
+      reviewCount: document.getElementById("reviewCount"),
+      progressText: document.getElementById("progressText"),
+      progressBar: document.getElementById("progressBar")
+    };
 
+    let selectedMode = "all";
     let reviewOnly = false;
+    let progress = loadProgress();
 
-    function makeId(item, suffix){
+    function slug(value) {
+      return value
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+    }
+
+    function techniqueId(item) {
+      return slug(`${item.belt}-${item.category}-${item.technique}`);
+    }
+
+    function oldStorageKey(item, suffix) {
       return `${item.belt}_${item.category}_${item.technique}_${suffix}`
         .replace(/\s+/g, "_")
         .replace(/[^\w\-]/g, "");
     }
 
-    function getStoredValue(key, type){
-      const value = localStorage.getItem(key);
-      if(type === "checkbox") return value === "true";
-      return value || "";
+    function migrateLegacyProgress() {
+      let changed = false;
+      for (const item of techniques) {
+        const id = techniqueId(item);
+        if (progress[id]) continue;
+
+        const oldTrain = localStorage.getItem(oldStorageKey(item, "train")) === "true";
+        const oldConfident = localStorage.getItem(oldStorageKey(item, "confident")) === "true";
+        const oldReview = localStorage.getItem(oldStorageKey(item, "review")) === "true";
+        const oldNotes = localStorage.getItem(oldStorageKey(item, "notes")) || "";
+
+        if (oldTrain || oldConfident || oldReview || oldNotes) {
+          progress[id] = {
+            status: oldConfident ? "reliable" : oldTrain ? "learning" : "not-started",
+            review: oldReview,
+            notes: oldNotes
+          };
+          changed = true;
+        }
+      }
+      if (changed) saveProgress();
     }
 
-    function setStoredValue(key, value){
-      localStorage.setItem(key, value);
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (error) {
+        console.warn("Could not read saved progress.", error);
+        return {};
+      }
     }
 
-    function beltClass(belt){
-      if(belt === "White") return "white";
-      if(belt === "Blue") return "blue";
-      if(belt === "Purple") return "purple";
-      return "";
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     }
 
-    function getYoutubeSearchUrl(technique){
-      const query = encodeURIComponent(`${technique} gi bjj`);
+    function getRecord(item) {
+      const id = techniqueId(item);
+      if (!progress[id]) {
+        progress[id] = { status:"not-started", review:false, notes:"" };
+      }
+      return progress[id];
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function youtubeUrl(item) {
+      const formatTerm = item.format === "Gi"
+        ? "gi"
+        : item.format === "No-Gi"
+          ? "no gi"
+          : selectedMode === "Gi"
+            ? "gi"
+            : selectedMode === "No-Gi"
+              ? "no gi"
+              : "";
+      const query = encodeURIComponent(`${item.technique} ${formatTerm} bjj tutorial`.replace(/\s+/g, " ").trim());
       return `https://www.youtube.com/results?search_query=${query}`;
     }
 
-    function renderTable(){
-      tableBody.innerHTML = "";
+    function beltClass(belt) {
+      return belt.toLowerCase();
+    }
 
-      const search = searchInput.value.trim().toLowerCase();
-      const belt = beltFilter.value;
-      const category = categoryFilter.value;
+    function formatClass(format) {
+      return format.toLowerCase().replace("-", "-");
+    }
 
-      const filtered = techniques.filter(item => {
-        const matchesSearch =
-          item.technique.toLowerCase().includes(search) ||
-          item.belt.toLowerCase().includes(search) ||
-          item.category.toLowerCase().includes(search) ||
-          (item.desc && item.desc.toLowerCase().includes(search));
+    function matchesFormat(item) {
+      if (selectedMode === "all") return true;
+      return item.format === "Both" || item.format === selectedMode;
+    }
 
-        const matchesBelt = belt === "all" || item.belt === belt;
-        const matchesCategory = category === "all" || item.category === category;
+    function filteredTechniques() {
+      const search = els.searchInput.value.trim().toLowerCase();
+      const belt = els.beltFilter.value;
+      const category = els.categoryFilter.value;
+      const status = els.statusFilter.value;
 
-        const reviewKey = makeId(item, "review");
-        const matchesReview = !reviewOnly || getStoredValue(reviewKey, "checkbox");
+      return techniques.filter(item => {
+        const record = getRecord(item);
+        const searchable = `${item.technique} ${item.desc} ${item.belt} ${item.category} ${item.format}`.toLowerCase();
 
-        return matchesSearch && matchesBelt && matchesCategory && matchesReview;
+        return (!search || searchable.includes(search))
+          && (belt === "all" || item.belt === belt)
+          && (category === "all" || item.category === category)
+          && (status === "all" || record.status === status)
+          && (!reviewOnly || record.review)
+          && matchesFormat(item);
       });
+    }
 
-      filtered.forEach(item => {
-        const trainKey = makeId(item, "train");
-        const confidentKey = makeId(item, "confident");
-        const reviewKey = makeId(item, "review");
-        const notesKey = makeId(item, "notes");
+    function statusOptions(selected) {
+      return STATUS_OPTIONS
+        .map(([value, label]) => `<option value="${value}" ${value === selected ? "selected" : ""}>${label}</option>`)
+        .join("");
+    }
 
-        const trainChecked = getStoredValue(trainKey, "checkbox") ? "checked" : "";
-        const confidentChecked = getStoredValue(confidentKey, "checkbox") ? "checked" : "";
-        const reviewChecked = getStoredValue(reviewKey, "checkbox") ? "checked" : "";
-        const notesValue = getStoredValue(notesKey, "text");
-        const videoUrl = getYoutubeSearchUrl(item.technique);
+    function renderTable() {
+      const visible = filteredTechniques();
+      els.tableBody.innerHTML = visible.map(item => {
+        const id = techniqueId(item);
+        const record = getRecord(item);
+        const formatCss = item.format === "No-Gi" ? "no-gi" : item.format.toLowerCase();
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><span class="belt ${beltClass(item.belt)}">${item.belt}</span></td>
-          <td><span class="cat">${item.category}</span></td>
-          <td>
-            <div class="technique">${item.technique}</div>
-            <div class="desc">${item.desc || ""}</div>
-          </td>
-          <td>
-            <a class="video-btn" href="${videoUrl}" target="_blank" rel="noopener noreferrer">📺 Видео</a>
-          </td>
-          <td class="check-cell">
-            <input type="checkbox" data-key="${trainKey}" ${trainChecked}>
-          </td>
-          <td class="check-cell">
-            <input type="checkbox" data-key="${confidentKey}" ${confidentChecked}>
-          </td>
-          <td class="check-cell">
-            <input type="checkbox" data-key="${reviewKey}" ${reviewChecked}>
-          </td>
-          <td>
-            <textarea data-key="${notesKey}" placeholder="Заметки...">${notesValue}</textarea>
-          </td>
+        return `
+          <tr>
+            <td><span class="belt ${beltClass(item.belt)}">${escapeHtml(item.belt)}</span></td>
+            <td><span class="format-badge ${formatCss}">${escapeHtml(item.format)}</span></td>
+            <td><span class="category-badge">${escapeHtml(item.category)}</span></td>
+            <td>
+              <div class="technique">${escapeHtml(item.technique)}</div>
+              <div class="desc">${escapeHtml(item.desc)}</div>
+            </td>
+            <td>
+              <a class="video-btn" href="${youtubeUrl(item)}" target="_blank" rel="noopener noreferrer">
+                Search YouTube
+              </a>
+            </td>
+            <td>
+              <select class="status-select" data-id="${id}" aria-label="Progress for ${escapeHtml(item.technique)}">
+                ${statusOptions(record.status)}
+              </select>
+            </td>
+            <td class="review-cell">
+              <input type="checkbox" data-review-id="${id}" ${record.review ? "checked" : ""}
+                aria-label="Mark ${escapeHtml(item.technique)} for review" />
+            </td>
+            <td>
+              <textarea data-notes-id="${id}" placeholder="Personal notes, details, mistakes, cues...">${escapeHtml(record.notes)}</textarea>
+            </td>
+          </tr>
         `;
-        tableBody.appendChild(tr);
-      });
+      }).join("");
 
-      bindInputs();
+      els.emptyState.hidden = visible.length > 0;
+      els.visibleCount.textContent = visible.length;
+      bindRowEvents();
       updateStats();
     }
 
-    function bindInputs(){
-      document.querySelectorAll('input[type="checkbox"][data-key]').forEach(input => {
-        input.addEventListener("change", e => {
-          setStoredValue(e.target.dataset.key, e.target.checked);
-          updateStats();
-          if(reviewOnly) renderTable();
+    function bindRowEvents() {
+      document.querySelectorAll("[data-id]").forEach(select => {
+        select.addEventListener("change", event => {
+          const id = event.target.dataset.id;
+          progress[id] = progress[id] || { status:"not-started", review:false, notes:"" };
+          progress[id].status = event.target.value;
+          saveProgress();
+          renderTable();
         });
       });
 
-      document.querySelectorAll('textarea[data-key]').forEach(textarea => {
-        textarea.addEventListener("input", e => {
-          setStoredValue(e.target.dataset.key, e.target.value);
+      document.querySelectorAll("[data-review-id]").forEach(input => {
+        input.addEventListener("change", event => {
+          const id = event.target.dataset.reviewId;
+          progress[id] = progress[id] || { status:"not-started", review:false, notes:"" };
+          progress[id].review = event.target.checked;
+          saveProgress();
+          if (reviewOnly) renderTable();
+          else updateStats();
+        });
+      });
+
+      document.querySelectorAll("[data-notes-id]").forEach(textarea => {
+        textarea.addEventListener("input", event => {
+          const id = event.target.dataset.notesId;
+          progress[id] = progress[id] || { status:"not-started", review:false, notes:"" };
+          progress[id].notes = event.target.value;
+          saveProgress();
         });
       });
     }
 
-    function updateStats(){
-      document.getElementById("totalCount").textContent = techniques.length;
-
-      let train = 0;
-      let confident = 0;
+    function updateStats() {
+      let learning = 0;
+      let reliable = 0;
       let review = 0;
 
-      techniques.forEach(item => {
-        if(getStoredValue(makeId(item, "train"), "checkbox")) train++;
-        if(getStoredValue(makeId(item, "confident"), "checkbox")) confident++;
-        if(getStoredValue(makeId(item, "review"), "checkbox")) review++;
-      });
+      for (const item of techniques) {
+        const record = getRecord(item);
+        if (["learning","drilling","sparring"].includes(record.status)) learning += 1;
+        if (record.status === "reliable") reliable += 1;
+        if (record.review) review += 1;
+      }
 
-      document.getElementById("trainCount").textContent = train;
-      document.getElementById("confidentCount").textContent = confident;
-      document.getElementById("reviewCount").textContent = review;
+      const percent = techniques.length ? Math.round((reliable / techniques.length) * 100) : 0;
+      els.totalCount.textContent = techniques.length;
+      els.learningCount.textContent = learning;
+      els.reliableCount.textContent = reliable;
+      els.reviewCount.textContent = review;
+      els.progressText.textContent = `${percent}%`;
+      els.progressBar.style.width = `${percent}%`;
     }
 
-    searchInput.addEventListener("input", renderTable);
-    beltFilter.addEventListener("change", renderTable);
-    categoryFilter.addEventListener("change", renderTable);
+    function populateCategories() {
+      const categories = [...new Set(techniques.map(item => item.category))];
+      els.categoryFilter.innerHTML =
+        `<option value="all">All categories</option>` +
+        categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("");
+    }
 
-    showReviewOnlyBtn.addEventListener("click", () => {
-      reviewOnly = !reviewOnly;
-      showReviewOnlyBtn.textContent = reviewOnly ? "Показать всё" : "Только Review Needed";
+    function setMode(mode) {
+      selectedMode = mode;
+      document.querySelectorAll(".mode-tab").forEach(button => {
+        button.classList.toggle("active", button.dataset.mode === mode);
+      });
       renderTable();
-    });
+    }
 
-    resetBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      beltFilter.value = "all";
-      categoryFilter.value = "all";
+    function resetFilters() {
+      els.searchInput.value = "";
+      els.beltFilter.value = "all";
+      els.categoryFilter.value = "all";
+      els.statusFilter.value = "all";
       reviewOnly = false;
-      showReviewOnlyBtn.textContent = "Только Review Needed";
+      els.reviewOnlyBtn.textContent = "Review only: Off";
+      setMode("all");
+    }
+
+    function exportProgress() {
+      const payload = {
+        app: "BJJ Skill Tracker",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        progress
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `bjj-skill-tracker-progress-${new Date().toISOString().slice(0,10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importProgress(file) {
+      const reader = new FileReader();
+      reader.onload = event => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          const imported = parsed.progress && typeof parsed.progress === "object" ? parsed.progress : parsed;
+          if (!imported || typeof imported !== "object" || Array.isArray(imported)) {
+            throw new Error("Invalid progress file.");
+          }
+          progress = imported;
+          saveProgress();
+          renderTable();
+          alert("Progress imported successfully.");
+        } catch (error) {
+          alert("The selected file is not a valid BJJ Skill Tracker progress backup.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.querySelectorAll(".mode-tab").forEach(button => {
+      button.addEventListener("click", () => setMode(button.dataset.mode));
+    });
+
+    els.searchInput.addEventListener("input", renderTable);
+    els.beltFilter.addEventListener("change", renderTable);
+    els.categoryFilter.addEventListener("change", renderTable);
+    els.statusFilter.addEventListener("change", renderTable);
+
+    els.reviewOnlyBtn.addEventListener("click", () => {
+      reviewOnly = !reviewOnly;
+      els.reviewOnlyBtn.textContent = `Review only: ${reviewOnly ? "On" : "Off"}`;
       renderTable();
     });
 
+    els.resetFiltersBtn.addEventListener("click", resetFilters);
+    els.exportBtn.addEventListener("click", exportProgress);
+    els.importBtn.addEventListener("click", () => els.importFile.click());
+    els.importFile.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) importProgress(file);
+      event.target.value = "";
+    });
+
+    els.resetProgressBtn.addEventListener("click", () => {
+      const confirmed = confirm("Delete all saved progress, review marks and notes on this device?");
+      if (!confirmed) return;
+      progress = {};
+      saveProgress();
+      renderTable();
+    });
+
+    populateCategories();
+    migrateLegacyProgress();
     renderTable();
   </script>
 </body>
